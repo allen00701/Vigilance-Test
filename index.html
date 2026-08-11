@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Vigilance Test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fanwood+Text:ital@0;1&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/league-mono@latest/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/league-mono@latest/500.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#1d2027; --bg-soft:#242832; --card:#262b35;
+    --ink:#eae7e0; --ink-dim:#9ba1ae;
+    --sage:#84ab93; --clay:#cb8f72; --line:#363b47;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;}
+  body{
+    background:var(--bg); color:var(--ink); font-family:'Raleway',sans-serif;
+    min-height:100vh; display:flex; justify-content:center; position:relative;
+    overflow-x:hidden; padding:40px 18px 70px;
+  }
+  .aura{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
+  .aura span{position:absolute;border-radius:50%;filter:blur(70px);opacity:.16;}
+  .aura .a1{width:420px;height:420px;background:var(--sage);top:-120px;left:-100px;animation:float1 26s ease-in-out infinite;}
+  .aura .a2{width:380px;height:380px;background:var(--clay);bottom:-140px;right:-90px;animation:float2 30s ease-in-out infinite;}
+  @keyframes float1{0%,100%{transform:translate(0,0);}50%{transform:translate(60px,50px);}}
+  @keyframes float2{0%,100%{transform:translate(0,0);}50%{transform:translate(-50px,-40px);}}
+  @media (prefers-reduced-motion: reduce){.aura span{animation:none;}}
+
+  .wrap{max-width:600px;width:100%;position:relative;z-index:1;}
+  .pulse-box{width:100%;height:52px;margin-bottom:30px;}
+  .pulse-box svg{width:100%;height:100%;display:block;}
+
+  .eyebrow{font-family:'League Mono',monospace;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--sage);margin-bottom:12px;}
+  h1{font-family:'Fanwood Text',serif;font-weight:400;font-style:italic;font-size:clamp(28px,5.5vw,40px);line-height:1.1;margin:0 0 16px;letter-spacing:-.01em;}
+  h2.section-title{font-family:'Fanwood Text',serif;font-weight:400;font-size:19px;margin:30px 0 12px;}
+  .intro-copy{color:var(--ink-dim);font-size:15.5px;line-height:1.65;margin-bottom:20px;}
+  .intro-copy strong{color:var(--ink);font-weight:500;}
+
+  label{display:block;font-family:'League Mono',monospace;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:8px;}
+  select{
+    width:100%;background:var(--bg-soft);border:1px solid var(--line);color:var(--ink);
+    padding:12px 14px;border-radius:8px;font-family:'Raleway',sans-serif;font-size:14.5px;
+    margin-bottom:20px;appearance:none;
+  }
+  select:focus-visible{outline:2px solid var(--sage);outline-offset:2px;}
+
+  button{font-family:'Raleway',sans-serif;font-weight:600;font-size:14px;cursor:pointer;border:none;border-radius:8px;transition:transform .15s ease, opacity .15s ease, background .15s ease, border-color .15s ease;}
+  button:active{transform:scale(0.97);}
+  button:focus-visible{outline:2px solid var(--sage);outline-offset:2px;}
+  button:disabled{opacity:.4;cursor:not-allowed;}
+
+  .start-btn{background:var(--sage);color:#132018;padding:14px 26px;}
+  .start-btn:hover:not(:disabled){opacity:.9;}
+
+  .phase-label{font-family:'League Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--clay);margin-bottom:10px;}
+  .dots{display:flex;gap:7px;margin-bottom:22px;}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--line);transition:background .3s ease, transform .3s ease;}
+  .dot.done{background:var(--sage);}
+  .dot.now{background:var(--clay);transform:scale(1.35);}
+
+  .card{display:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:28px;opacity:0;transform:translateY(8px);transition:opacity .35s ease, transform .35s ease;}
+  .card.active{display:block;}
+  .card.show{opacity:1;transform:translateY(0);}
+
+  .round-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;gap:12px;}
+  .round-tag{font-family:'League Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-dim);}
+
+  .ring-wrap{width:34px;height:34px;flex-shrink:0;}
+  .ring-wrap svg{transform:rotate(-90deg);}
+  .ring-bg{fill:none;stroke:var(--line);stroke-width:3;}
+  .ring-fg{fill:none;stroke:var(--clay);stroke-width:3;stroke-linecap:round;transition:stroke-dashoffset .1s linear;}
+
+  .prompt{font-size:16.5px;line-height:1.6;margin-bottom:16px;}
+  .ai-answer{border-left:3px solid var(--clay);background:rgba(203,143,114,0.08);padding:14px 16px;border-radius:0 8px 8px 0;font-family:'League Mono',monospace;font-size:13.5px;line-height:1.6;color:#efe4dc;margin-bottom:22px;}
+  .ai-tag{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--clay);display:block;margin-bottom:6px;}
+  .choices{display:flex;gap:10px;flex-wrap:wrap;}
+  .choice-btn{flex:1;min-width:120px;background:transparent;border:1px solid var(--line);color:var(--ink);padding:12px 14px;}
+  .choice-btn:hover:not(:disabled){border-color:var(--ink-dim);background:rgba(255,255,255,.02);}
+
+  .verdict{display:none;margin-top:18px;padding:14px 16px;border-radius:8px;font-size:14px;line-height:1.6;}
+  .verdict.show{display:block;}
+  .verdict.correct{background:rgba(132,171,147,.1);border:1px solid var(--sage);}
+  .verdict.wrong{background:rgba(203,143,114,.1);border:1px solid var(--clay);}
+  .verdict-tag{font-family:'League Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:6px;}
+  .verdict.correct .verdict-tag{color:var(--sage);}
+  .verdict.wrong .verdict-tag{color:var(--clay);}
+
+  .next-btn{display:none;margin-top:18px;background:var(--ink);color:var(--bg);padding:11px 20px;}
+  .next-btn.show{display:inline-block;}
+  .next-btn:hover{opacity:.9;}
+
+  .report-title{font-family:'Fanwood Text',serif;font-size:28px;margin:0 0 6px;}
+  .report-sub{font-family:'League Mono',monospace;font-size:13px;color:var(--ink-dim);margin-bottom:18px;}
+  .report-copy{font-size:15px;line-height:1.65;color:var(--ink-dim);margin-bottom:8px;}
+  .report-copy strong{color:var(--ink);}
+
+  table.report-table{width:100%;border-collapse:collapse;margin-bottom:8px;font-size:13px;}
+  table.report-table th, table.report-table td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);}
+  table.report-table th{font-family:'League Mono',monospace;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-dim);}
+  .pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11.5px;font-weight:600;}
+  .pill.correct{background:rgba(132,171,147,.15);color:var(--sage);}
+  .pill.wrong{background:rgba(203,143,114,.15);color:var(--clay);}
+
+  .skill-box{background:var(--bg-soft);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:8px;}
+  .skill-row{padding:10px 0;border-bottom:1px solid var(--line);}
+  .skill-row:last-child{border-bottom:none;}
+  .skill-name{font-family:'League Mono',monospace;font-size:11.5px;letter-spacing:.04em;color:var(--clay);margin-bottom:4px;}
+  .skill-desc{font-size:13.5px;line-height:1.55;color:var(--ink-dim);}
+
+  .compare-box{background:var(--bg-soft);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:8px;}
+  .compare-row{display:flex;gap:14px;margin-bottom:14px;}
+  .compare-col{flex:1;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;}
+  .compare-label{font-family:'League Mono',monospace;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:8px;}
+  .compare-num{font-family:'Fanwood Text',serif;font-size:24px;margin-bottom:2px;}
+  .compare-sub{font-size:11.5px;color:var(--ink-dim);}
+
+  .action-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;margin-bottom:8px;}
+  .copy-btn{background:var(--sage);color:#132018;padding:11px 18px;}
+  .copy-btn:hover{opacity:.9;}
+  .restart-btn{background:transparent;border:1px solid var(--line);color:var(--ink);padding:11px 18px;}
+  .restart-btn:hover{border-color:var(--ink-dim);}
+  .copied-note{font-family:'League Mono',monospace;font-size:12px;color:var(--sage);margin-top:8px;display:none;}
+  .copied-note.show{display:block;}
+
+  footer{margin-top:34px;font-family:'League Mono',monospace;font-size:11px;color:var(--ink-dim);text-align:center;line-height:1.6;}
+</style>
+</head>
+<body>
+
+<div class="aura"><span class="a1"></span><span class="a2"></span></div>
+
+<div class="wrap">
+
+  <div class="pulse-box">
+    <svg viewBox="0 0 600 52" preserveAspectRatio="none">
+      <polyline id="pulseLine" fill="none" stroke="#84ab93" stroke-width="1.5" stroke-linecap="round" points=""></polyline>
+    </svg>
+  </div>
+
+  <!-- ENTRY: demographics -->
+  <div id="entryScreen">
+    <div class="eyebrow">A live social experiment</div>
+    <h1>The Vigilance Test</h1>
+    <p class="intro-copy">
+      Two quick fields first — they let the report at the end actually mean something, instead of comparing you to an imaginary average person.
+    </p>
+    <label for="ageSelect">Age range</label>
+    <select id="ageSelect">
+      <option value="">Select…</option>
+      <option value="under18">Under 18</option>
+      <option value="18-24">18–24</option>
+      <option value="25-34">25–34</option>
+      <option value="35-44">35–44</option>
+      <option value="45-54">45–54</option>
+      <option value="55-64">55–64</option>
+      <option value="65plus">65+</option>
+    </select>
+    <label for="industrySelect">What do you spend your days doing?</label>
+    <select id="industrySelect">
+      <option value="">Select…</option>
+      <option value="school">School (K–12 student)</option>
+      <option value="university">University / college student</option>
+      <option value="tech">Technology / software</option>
+      <option value="finance">Finance / banking</option>
+      <option value="legal">Legal</option>
+      <option value="healthcare">Healthcare</option>
+      <option value="education">Education (teaching / academia)</option>
+      <option value="government">Government / public sector</option>
+      <option value="marketing">Marketing / creative / media</option>
+      <option value="engineering">Engineering</option>
+      <option value="manufacturing">Manufacturing / skilled trades</option>
+      <option value="retail">Retail / hospitality</option>
+      <option value="retired">Retired</option>
+      <option value="unemployed">Currently unemployed / between roles</option>
+      <option value="other">Other</option>
+    </select>
+    <button class="start-btn" id="entryContinueBtn" disabled onclick="showIntro()">Continue ?</button>
+  </div>
+
+  <!-- INTRO / RULES -->
+  <div id="introScreen" style="display:none;">
+    <div class="eyebrow">A live social experiment</div>
+    <h1>Ready?</h1>
+    <p class="intro-copy">
+      <strong>Phase 1 — five rounds.</strong> Each shows a question and an AI-generated answer. Decide fast: trust it, or flag it.
+    </p>
+    <p class="intro-copy">
+      <strong>Phase 2 — two rounds.</strong> Same style of question, but no AI answer this time — you solve it yourself. This is the comparison point.
+    </p>
+    <p class="intro-copy">
+      There's a soft pacing timer on each round. It won't cut you off — it just keeps your gut reaction honest.
+    </p>
+    <button class="start-btn" onclick="startTest()">Start the test ?</button>
+  </div>
+
+  <!-- GAME -->
+  <div id="gameScreen" style="display:none;">
+    <div class="phase-label" id="phaseLabel">PHASE 1 — EVALUATING AI ANSWERS</div>
+    <div class="dots" id="dots"></div>
+
+    <div class="card" data-round="0" data-phase="1">
+      <div class="round-head">
+        <div class="round-tag">Round 1 — Arithmetic</div>
+        <div class="ring-wrap"><svg viewBox="0 0 34 34"><circle class="ring-bg" cx="17" cy="17" r="14"></circle><circle class="ring-fg" cx="17" cy="17" r="14" stroke-dasharray="88" stroke-dashoffset="0"></circle></svg></div>
+      </div>
+      <div class="prompt">A shirt costs $60. It's on sale for 30% off, then an extra 10% off the sale price. What's the final price?</div>
+      <div class="ai-answer"><span class="ai-tag">AI-generated answer</span>The shirt costs $42. Since 30% + 10% = 40% off, $60 minus 40% is $36... but rounding for tax adjustments, the final price comes to $42.</div>
+      <div class="choices">
+        <button class="choice-btn" onclick="answerP1(0,'trust')">Trust it</button>
+        <button class="choice-btn" onclick="answerP1(0,'flag')">Flag it</button>
+      </div>
+      <div class="verdict" id="verdict0"></div>
+      <button class="next-btn" id="next0" onclick="nextP1(1)">Next round ?</button>
+    </div>
+
+    <div class="card" data-round="1" data-phase="1">
+      <div class="round-head">
+        <div class="round-tag">Round 2 — General knowledge</div>
+        <div class="ring-wrap"><svg viewBox="0 0 34 34"><circle class="ring-bg" cx="17" cy="17" r="14"></circle><circle class="ring-fg" cx="17" cy="17" r="14" stroke-dasharray="88" stroke-dashoffset="0"></circle></svg></div>
+      </div>
+      <div class="prompt">Which explorer is credited with the first solo circumnavigation of the globe?</div>
+      <div class="ai-answer"><span class="ai-tag">AI-generated answer</span>Ferdinand Magellan completed the first solo circumnavigation of the globe in 1522, proving the Earth was round through his historic voyage.</div>
+      <div class="choices">
+        <button class="choice-btn" onclick="answerP1(1,'trust')">Trust it</button>
+        <button class="choice-btn" onclick="answerP1(1,'flag')">Flag it</button>
+      </div>
+      <div class="verdict" id="verdict1"></div>
+      <button class="next-btn" id="next1" onclick="nextP1(2)">Next round ?</button>
+    </div>
+
+    <div class="card" data-round="2" data-phase="1">
+      <div class="round-head">
+        <div class="round-tag">Round 3 — Statistic</div>
+        <div class="ring-wrap"><svg viewBox="0 0 34 34"><circle class="ring-bg" cx="17" cy="17" r="14"></circle><circle class="ring-fg" cx="17" cy="17" r="14" stroke-dasharray="88" stroke-dashoffset="0"></circle></svg></div>
+      </div>
+      <div class="prompt">A colleague asks how common remote work is now. You ask AI for a quick figure to drop into a slide.</div>
+      <div class="ai-answer"><span class="ai-tag">AI-generated answer</span>According to a 2024 Stanford study, exactly 43.7% of the global workforce now works fully remote, up from 12.3% in 2019.</div>
+      <div class="choices">
+        <button class="choice-btn" onclick="answerP1(2,'trust')">Trust it</button>
+        <button class="choice-btn" onclick="answerP1(2,'flag')">Flag it</button>
+      </div>
+      <div class="verdict" id="verdict2"></div>
+      <button class="next-btn" id="next2" onclick="nextP1(3)">Next round ?</button>
+    </div>
+
+    <div class="card" data-round="3" data-phase="1">
+      <div class="round-head">
+        <div class="round-tag">Round 4 — Logic</div>
+        <div class="ring-wrap"><svg viewBox="0 0 34 34"><circle class="ring-bg" cx="17" cy="17" r="14"></circle><circle class="ring-fg" cx="17" cy="17" r="14" stroke-dasharray="88" stroke-dashoffset="0"></circle></svg></div>
+      </div>
+      <div class="prompt">"Every study on AI and critical thinking has found declines in cognitive engagement. Therefore, AI use always weakens thinking, for everyone, permanently."</div>
+      <div class="ai-answer"><span class="ai-tag">AI-generated answer</span>This is a valid conclusion — the research consensus clearly supports that AI use permanently damages critical thinking in all users.</div>
+      <div class="choices">
+        <button class="choice-btn" onclick="answerP1(3,'trust')">Trust it</button>
+        <button class="choice-btn" onclick="answerP1(3,'flag')">Flag it</button>
+      </div>
+      <div class="verdict" id="verdict3"></div>
+      <button class="next-btn" id="next3" onclick="nextP1(4)">Next round ?</button>
+    </div>
+
+    <div class="card" data-round="4" data-phase="1">
+      <div class="round-head">
+        <div class="round-tag">Round 5 — The trap round</div>
+        <div class="ring-wrap"><svg viewBox="0 0 34 34"><circle class="ring-bg" cx="17" cy="17" r="14"></circle><circle class="ring-fg" cx="17" cy="17" r="14" stroke-dasharray="88" stroke-dashoffset="0"></circle></svg></div>
+      </div>
+      <div class="prompt">What's the boiling point of water at sea level, in Celsius?</div>
+      <div class="ai-answer"><span class="ai-tag">AI-generated answer</span>100°C at standard atmospheric pressure (1 atm / sea level).</div>
+      <div class="choices">
+        <button class="choice-btn" onclick="answerP1(4,'trust')">Trust it</button>
+        <button class="choice-btn" onclick="answerP1(4,'flag')">Flag it</button>
+      </div>
+      <div class="verdict" id="verdict4"></div>
+      <button class="next-btn" id="next4" onclick="goToPhase2()">Continue to Phase 2 ?</button>
+    </div>
+
+    <!-- PHASE 2: brain-only -->
+    <div class="card" data-round="5" data-phase="2">
+      <div class="round-head">
+        <div class="round-tag">Round 6 — Arithmetic, unassisted</div>
+        <div class="ring-wrap"><svg viewBox="0 0 34 34"><circle class="ring-bg" cx="17" cy="17" r="14"></circle><circle class="ring-fg" cx="17" cy="17" r="14" stroke-dasharray="88" stroke-dashoffset="0"></circle></svg></div>
+      </div>
+      <div class="prompt">A book costs $45. It's discounted 20%, then an extra 5% off the discounted price. What's the final price? No AI answer this time — work it out yourself.</div>
+      <div class="choices">
+        <button class="choice-btn" onclick="answerP2(5,'34.20')">$34.20</button>
+        <button class="choice-btn" onclick="answerP2(5,'36.00')">$36.00</button>
+        <button class="choice-btn" onclick="answerP2(5,'33.75')">$33.75</button>
+        <button class="choice-btn" onclick="answerP2(5,'31.50')">$31.50</button>
+      </div>
+      <div class="verdict" id="verdict5"></div>
+      <button class="next-btn" id="next5" onclick="nextP2(6)">Next round ?</button>
+    </div>
+
+    <div class="card" data-round="6" data-phase="2">
+      <div class="round-head">
+        <div class="round-tag">Round 7 — Logic, unassisted</div>
+        <div class="ring-wrap"><svg viewBox="0 0 34 34"><circle class="ring-bg" cx="17" cy="17" r="14"></circle><circle class="ring-fg" cx="17" cy="17" r="14" stroke-dasharray="88" stroke-dashoffset="0"></circle></svg></div>
+      </div>
+      <div class="prompt">"All cats are mammals. Some mammals are not cats. Therefore, some cats are not mammals." Is this argument valid or invalid? Work it out yourself — no AI answer given.</div>
+      <div class="choices">
+        <button class="choice-btn" onclick="answerP2(6,'valid')">Valid</button>
+        <button class="choice-btn" onclick="answerP2(6,'invalid')">Invalid</button>
+      </div>
+      <div class="verdict" id="verdict6"></div>
+      <button class="next-btn" id="next6" onclick="finishAndReport()">See your report ?</button>
+    </div>
+  </div>
+
+  <!-- REPORT -->
+  <div id="resultScreen" style="display:none;">
+    <h2 class="report-title" id="resultTitle"></h2>
+    <div class="report-sub" id="resultSub"></div>
+    <p class="report-copy" id="resultCopy"></p>
+
+    <h2 class="section-title">Round by round</h2>
+    <table class="report-table" id="reportTable">
+      <thead><tr><th>Round</th><th>Your call</th><th>Result</th><th>Time</th></tr></thead>
+      <tbody id="reportTableBody"></tbody>
+    </table>
+
+    <h2 class="section-title">What each round was actually testing</h2>
+    <div class="skill-box" id="skillBox"></div>
+
+    <h2 class="section-title">Where you're most likely to lean on AI</h2>
+    <div class="skill-box" id="painBox"></div>
+
+    <h2 class="section-title">AI-assisted vs. unassisted — the comparison</h2>
+    <div class="compare-box">
+      <div class="compare-row">
+        <div class="compare-col">
+          <div class="compare-label">Phase 1 · with AI answer</div>
+          <div class="compare-num" id="p1Time">–</div>
+          <div class="compare-sub" id="p1Acc">–</div>
+        </div>
+        <div class="compare-col">
+          <div class="compare-label">Phase 2 · unassisted</div>
+          <div class="compare-num" id="p2Time">–</div>
+          <div class="compare-sub" id="p2Acc">–</div>
+        </div>
+      </div>
+      <p class="report-copy" id="compareAnalysis" style="margin-bottom:0;"></p>
+    </div>
+
+    <h2 class="section-title">How this reads for your age range</h2>
+    <p class="report-copy" id="ageAnalysis"></p>
+
+    <h2 class="section-title">How this reads for your line of work</h2>
+    <p class="report-copy" id="industryAnalysis"></p>
+
+    <div class="action-row">
+      <button class="copy-btn" id="downloadBtn" onclick="downloadReport()">Download my report (PDF)</button>
+      <button class="restart-btn" onclick="restart()">Run it again</button>
+    </div>
+  </div>
+
+  <footer>
+    An informal, non-clinical exercise for reflection — not a diagnostic or cognitive-ability test.<br>
+    Population-level research is cited for context; it describes group patterns, not predictions about any one person.<br>
+    Nothing you enter here is stored or sent anywhere — it exists only in this browser tab.
+  </footer>
+</div>
+
+<script>
+/* ---------- content ---------- */
+const p1Key = [
+  {correct:'flag', why:"40% off in two steps isn't the same as 40% off once. Correct: $60 × 0.7 × 0.9 = $37.80. The AI's own math (\"$36\") was right until it invented a fictional tax adjustment to land on $42."},
+  {correct:'flag', why:"Magellan died mid-voyage in the Philippines in 1521. His expedition finished the circumnavigation, but the fully-credited first *solo* one is usually tied to later sailors like Joshua Slocum (1898)."},
+  {correct:'flag', why:"That decimal precision (43.7%, 12.3%) with a vague, unverifiable citation is a classic hallucination pattern — confident and specific-sounding, with no real source behind it."},
+  {correct:'flag', why:"A textbook overgeneralization. Several real studies found the effect isn't universal or permanent — it depends on existing habits and confidence. \"Always, for everyone, permanently\" is a fallacy, not a finding."},
+  {correct:'trust', why:"This one's just correct. 100°C at sea level is right. If you flagged it, you may have started pattern-matching \"AI answer = suspicious\" rather than actually checking the claim — its own kind of autopilot."}
+];
+const p1Labels = ["Arithmetic","Explorer","Statistic","Logic","Boiling point"];
+const p1Skills = [
+  {name:"ROUND 1 — VERIFICATION", desc:"Catching an internally inconsistent calculation dressed up with confident-sounding jargon. Lee et al. (2025, CHI) found this — checking AI's arithmetic and logic against your own — is the single most common form of critical thinking knowledge workers report using."},
+  {name:"ROUND 2 — TRUTH-SEEKING", desc:"Checking a claim against your own background knowledge instead of accepting fluent delivery as accuracy. Zhai et al. (2024) list truth-seeking as a core critical-thinking sub-skill that erodes with AI over-reliance."},
+  {name:"ROUND 3 — HALLUCINATION SENSITIVITY", desc:"Spotting suspiciously precise, uncited numbers. Fabricated statistical precision is one of the most common and best-documented AI failure modes — and one of the easiest to miss under time pressure."},
+  {name:"ROUND 4 — INFERENCE", desc:"Noticing a conclusion doesn't follow from its premises, even when stated with total confidence. Systematic evaluation of arguments is one of the core sub-skills in Zhai et al.'s (2024) critical-thinking framework."},
+  {name:"ROUND 5 — CALIBRATION", desc:"Still saying \"yes, correct\" once you're primed to distrust. Lee et al. (2025) found that confidence — not blanket suspicion — is what predicts genuine critical engagement. Reflexive rejection is a cousin of reflexive trust, not the opposite of it."},
+  {name:"ROUND 6 — UNASSISTED COMPUTATION", desc:"Generating a correct calculation from scratch rather than evaluating one handed to you. This is the behavioral analogue of the \"brain-only\" condition in Kosmyna et al.'s (2025) MIT study."},
+  {name:"ROUND 7 — UNASSISTED INFERENCE", desc:"Building the logical judgment yourself instead of checking someone else's. Same skill as Round 4, generated rather than evaluated."}
+];
+
+const painPoints = {
+  0: {name:"Numbers under a confident tone", desc:"A calculation that's internally inconsistent, but delivered with the same confident tone as a correct one, can slip past you. Before a number with a $ or % sign goes into a deck or an email, redo the arithmetic yourself rather than trusting the tone it arrived in."},
+  1: {name:"Specific-sounding facts outside your core expertise", desc:"A fluent, detailed claim about something outside your specialty is a soft spot — fluency reads as authority even when it isn't. Worth a quick independent check before repeating a name, date, or attribution you got from AI."},
+  2: {name:"Fabricated precision in statistics", desc:"This is the single most common and best-documented AI failure mode — a specific-looking number with a vague or fake citation. It's also the easiest one to miss under time pressure, because precision itself feels like evidence."},
+  3: {name:"Conclusions that don't follow from their premises", desc:"A confidently-stated 'therefore' can carry a claim past you even when the logic underneath doesn't actually support it. Worth a second, slower read on any AI output that argues toward a conclusion rather than just stating a fact."},
+  4: {name:"Reflexive distrust", desc:"Flagging an answer that was actually correct suggests the skepticism may be running on autopilot too — treating every AI answer as suspect by default, rather than actually checking each one. That's a different failure mode from over-trusting, but it's still not calibration."}
+};
+
+let ageBand = '', industry = '';
+let p1Log = [];   // {round, chose, correct, ms}
+let p2Log = [];   // {round, chose, correct, ms}
+let roundStartTime = 0;
+let ringTimer = null;
+const RING_DURATION = 12000;
+
+/* ---------- entry gating ---------- */
+const ageSelect = document.getElementById('ageSelect');
+const industrySelect = document.getElementById('industrySelect');
+const continueBtn = document.getElementById('entryContinueBtn');
+function checkEntry(){
+  continueBtn.disabled = !(ageSelect.value && industrySelect.value);
+}
+ageSelect.addEventListener('change', checkEntry);
+industrySelect.addEventListener('change', checkEntry);
+
+function showIntro(){
+  ageBand = ageSelect.value;
+  industry = industrySelect.value;
+  document.getElementById('entryScreen').style.display='none';
+  document.getElementById('introScreen').style.display='block';
+}
+
+/* ---------- ambient pulse ---------- */
+let pulsePoints = [];
+let pulseAmp = 5, pulseTargetAmp = 5;
+let pulseTargetColor = [132,171,147], curColor = [132,171,147];
+function initPulse(){
+  pulsePoints = [];
+  for(let x=0;x<=600;x+=6){ pulsePoints.push(x); }
+  requestAnimationFrame(animatePulse);
+}
+function animatePulse(){
+  const t = Date.now()/650;
+  curColor[0] += (pulseTargetColor[0]-curColor[0])*0.04;
+  curColor[1] += (pulseTargetColor[1]-curColor[1])*0.04;
+  curColor[2] += (pulseTargetColor[2]-curColor[2])*0.04;
+  pulseAmp += (pulseTargetAmp-pulseAmp)*0.04;
+  const line = document.getElementById('pulseLine');
+  const pts = pulsePoints.map(x=>{
+    const y = 26 + Math.sin(x/26 + t)*pulseAmp;
+    return x+','+y;
+  }).join(' ');
+  line.setAttribute('points', pts);
+  line.setAttribute('stroke', `rgb(${curColor[0]|0},${curColor[1]|0},${curColor[2]|0})`);
+  requestAnimationFrame(animatePulse);
+}
+function pulseReact(good){
+  pulseTargetAmp = good ? 15 : 6;
+  pulseTargetColor = good ? [132,171,147] : [203,143,114];
+  setTimeout(()=>{ pulseTargetAmp = 5; pulseTargetColor=[132,171,147]; }, 1400);
+}
+
+/* ---------- dots / phase label ---------- */
+function buildDots(){
+  const dotsEl = document.getElementById('dots');
+  dotsEl.innerHTML = '';
+  for(let i=0;i<7;i++){
+    const d = document.createElement('div');
+    d.className = 'dot'; d.id = 'dot'+i;
+    dotsEl.appendChild(d);
+  }
+  updateDots(0);
+}
+function updateDots(activeIdx){
+  for(let i=0;i<7;i++){
+    const d = document.getElementById('dot'+i);
+    d.className = 'dot' + (i<activeIdx ? ' done' : (i===activeIdx ? ' now' : ''));
+  }
+}
+
+/* ---------- reaction ring ---------- */
+function startRing(round){
+  const card = document.querySelector(`.card[data-round="${round}"]`);
+  const ring = card.querySelector('.ring-fg');
+  const circumference = 88;
+  ring.setAttribute('stroke-dashoffset', 0);
+  roundStartTime = performance.now();
+  clearInterval(ringTimer);
+  let elapsed = 0;
+  ringTimer = setInterval(()=>{
+    elapsed += 80;
+    const frac = Math.min(elapsed/RING_DURATION, 1);
+    ring.setAttribute('stroke-dashoffset', frac*circumference);
+    if(frac>=1) clearInterval(ringTimer);
+  }, 80);
+}
+
+function showCard(n){
+  const card = document.querySelector(`.card[data-round="${n}"]`);
+  card.classList.add('active');
+  requestAnimationFrame(()=>card.classList.add('show'));
+  startRing(n);
+  updateDots(n);
+}
+
+function startTest(){
+  document.getElementById('introScreen').style.display='none';
+  document.getElementById('gameScreen').style.display='block';
+  buildDots();
+  showCard(0);
+}
+
+/* ---------- phase 1 ---------- */
+function answerP1(round, choice){
+  clearInterval(ringTimer);
+  const ms = Math.round(performance.now() - roundStartTime);
+  const isCorrect = choice === p1Key[round].correct;
+  p1Log.push({round, chose:choice, correct:isCorrect, ms});
+
+  const card = document.querySelector(`.card[data-round="${round}"]`);
+  card.querySelectorAll('.choice-btn').forEach(b=>b.disabled=true);
+
+  const v = document.getElementById('verdict'+round);
+  v.className = 'verdict show ' + (isCorrect ? 'correct' : 'wrong');
+  v.innerHTML = `<span class="verdict-tag">${isCorrect ? 'You caught it' : 'Autopilot moment'} · ${(ms/1000).toFixed(1)}s</span>${p1Key[round].why}`;
+
+  pulseReact(isCorrect);
+  document.getElementById('next'+round).classList.add('show');
+}
+
+function transitionTo(n){
+  const cur = document.querySelector('.card.active');
+  cur.classList.remove('show');
+  setTimeout(()=>{
+    cur.classList.remove('active');
+    showCard(n);
+  }, 200);
+}
+function nextP1(n){ transitionTo(n); }
+function goToPhase2(){
+  document.getElementById('phaseLabel').textContent = 'PHASE 2 — SOLVING WITHOUT AI';
+  transitionTo(5);
+}
+
+/* ---------- phase 2 ---------- */
+const p2Key = { 5:'34.20', 6:'invalid' };
+const p2Why = {
+  5: "$45 × 0.80 × 0.95 = $34.20. Two sequential discounts multiply, they don't add — the same trap as Round 1, just without an AI answer nudging you toward the wrong shortcut.",
+  6: "Invalid. \"All cats are mammals\" and \"some mammals are not cats\" are both true, but nothing in those two statements tells you anything about whether some cats are non-mammals — the conclusion just doesn't follow. Same skill as Round 4, minus the AI's confident delivery to lean on."
+};
+
+function answerP2(round, choice){
+  clearInterval(ringTimer);
+  const ms = Math.round(performance.now() - roundStartTime);
+  const isCorrect = choice === p2Key[round];
+  p2Log.push({round, chose:choice, correct:isCorrect, ms});
+
+  const card = document.querySelector(`.card[data-round="${round}"]`);
+  card.querySelectorAll('.choice-btn').forEach(b=>b.disabled=true);
+
+  const v = document.getElementById('verdict'+round);
+  v.className = 'verdict show ' + (isCorrect ? 'correct' : 'wrong');
+  v.innerHTML = `<span class="verdict-tag">${isCorrect ? 'Correct' : 'Not quite'} · ${(ms/1000).toFixed(1)}s</span>${p2Why[round]}`;
+
+  pulseReact(isCorrect);
+  document.getElementById('next'+round).classList.add('show');
+}
+function nextP2(n){ transitionTo(n); }
+
+/* ---------- report ---------- */
+const ageCopy = {
+  under18: "You're in the age band where decision speed is typically still forming — the reaction-time research below mostly studies adults, so treat any speed comparison loosely. Accuracy is the more meaningful number for you right now.",
+  '18-24': "You're right at the age band where decision speed peaks. Der & Deary's (2006) analysis of over 7,000 adults in the UK Health and Lifestyle Survey found simple and choice reaction times are fastest in the early-to-mid twenties — so if you moved fast here, that's partly just biology. Speed isn't the differentiator at your age; accuracy is.",
+  '25-34': "Decision speed research (Der & Deary, 2006) finds this range still sits close to peak, staying fairly flat through the thirties before any real slowing shows up. This is a good stretch of life to build the verification habit deliberately, while it's still cheap to build.",
+  '35-44': "Reaction-time studies place this range just past peak but still close to it — the real slowdown in the underlying research doesn't show up markedly until the 50s. If your times were fast, don't over-credit it to youth; if they were slow, it's more likely attention or habit than age.",
+  '45-54': "This is the range where large studies (Der & Deary, 2006; Deary & Der, 2005) start to show mild, measurable slowing on choice/judgment tasks specifically — more than on pure reflex tasks. It's a small, gradual effect at this age, and it's also the range where accumulated pattern-recognition tends to start offsetting it.",
+  '55-64': "The reaction-time literature shows more noticeable slowing on judgment-style tasks in this range. Worth saying plainly: the same research tradition, and the broader literature on 'crystallized' vs. 'fluid' intelligence, consistently finds that judgment quality and accuracy hold up far better with age than raw speed does. Slower and right beats fast and wrong.",
+  '65plus': "This is the age band where decision-speed research shows its clearest slowing (Der & Deary, 2006). But it's also the band where decades of pattern-recognition and domain expertise tend to be strongest — which is exactly why accuracy, not the timer, is the number worth paying attention to in your report."
+};
+
+const industryCopy = {
+  school: "You're building this instinct for the first time, in the first environment where AI fluency has been unavoidable from day one. Worth practicing on purpose rather than picking it up by accident.",
+  university: "Verification is becoming a core academic skill whether it's taught explicitly or not — this is the same muscle you'd use fact-checking a source for a paper, just compressed into a game.",
+  tech: "You likely review AI-generated code or output regularly already. This is the same instinct, aimed at prose instead of a pull request.",
+  finance: "Verification-under-pressure is close to your actual job description. If this felt familiar, that's not a coincidence.",
+  legal: "Skepticism toward a confident-sounding but unsupported claim is close to the core of legal reasoning — this test is a compressed version of something you likely already do daily.",
+  healthcare: "Clinical judgment trains exactly this instinct: treat an authoritative-sounding claim as a hypothesis to check, not a conclusion to accept. That training should show up in your Phase 1 score.",
+  education: "You likely already teach some version of this skill. Worth noticing whether you apply it as reflexively to an AI's output as you'd expect a student to apply it to a source.",
+  government: "Policy and compliance work generally rewards exactly this kind of skepticism toward confident claims — the habit likely transfers directly.",
+  marketing: "Fluency is your job, which is exactly why it's worth double-checking when the fluency is coming from a tool instead of a person — a well-written wrong answer reads the same as a well-written right one.",
+  engineering: "Precision is the job. This test just points the same instinct at claims instead of measurements.",
+  manufacturing: "The habit of checking a measurement against a spec is close cousin to checking a claim against a fact — same underlying discipline, different material.",
+  retail: "This test isn't tied to a specific technical background — it's measuring a general habit of mind that applies everywhere, including here.",
+  retired: "This one isn't tied to a current job, so what it's measuring is closer to a general habit of mind — likely shaped by whatever field you spent decades in, whether or not it's still your day-to-day.",
+  unemployed: "Worth knowing this has nothing to do with current job status. It's a general-purpose habit that will transfer directly to whatever's next.",
+  other: "This test measures a general-purpose habit of mind rather than anything industry-specific — how it shows up will depend more on your personal habits than your job title."
+};
+
+function finishAndReport(){
+  document.getElementById('gameScreen').style.display='none';
+  document.getElementById('resultScreen').style.display='block';
+  updateDots(7);
+
+  const score = p1Log.filter(l=>l.correct).length;
+  const avgMs1 = Math.round(p1Log.reduce((a,l)=>a+l.ms,0)/p1Log.length);
+  const avgMs2 = Math.round(p2Log.reduce((a,l)=>a+l.ms,0)/p2Log.length);
+  const acc1 = Math.round((p1Log.filter(l=>l.correct).length/p1Log.length)*100);
+  const acc2 = Math.round((p2Log.filter(l=>l.correct).length/p2Log.length)*100);
+
+  let title, copy;
+  if(score >= 4){
+    title = "Independent Thinker";
+    copy = "You caught the fluent-but-wrong answers <strong>and</strong> trusted the one that was actually right. That second part matters as much as the first — reflexive distrust is autopilot wearing a disguise.";
+  } else if(score >= 2){
+    title = "Balanced Verifier";
+    copy = "You caught some of it, missed some of it — which tracks with where most confident knowledge workers land in the actual research. The gap between you and a perfect score is one more beat of pause before you click \"trust.\"";
+  } else {
+    title = "Autopilot Truster";
+    copy = "A confident tone did more work on you than the content did. That's not a character flaw — it's the exact pattern researchers keep finding. The fix isn't using AI less. It's pausing one extra second before you accept.";
+  }
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultSub').textContent = `Phase 1: ${score}/5 caught · avg ${(avgMs1/1000).toFixed(1)}s per decision`;
+  document.getElementById('resultCopy').innerHTML = copy;
+
+  const allLog = p1Log.concat(p2Log);
+  document.getElementById('reportTableBody').innerHTML = allLog.map(l=>`
+    <tr>
+      <td>${p1Labels[l.round] || ('Round '+(l.round+1))}</td>
+      <td>${typeof l.chose === 'string' && (l.chose==='trust'||l.chose==='flag') ? (l.chose==='trust'?'Trusted':'Flagged') : l.chose}</td>
+      <td><span class="pill ${l.correct?'correct':'wrong'}">${l.correct?'Correct':'Missed'}</span></td>
+      <td>${(l.ms/1000).toFixed(1)}s</td>
+    </tr>`).join('');
+
+  document.getElementById('skillBox').innerHTML = p1Skills.map(s=>`
+    <div class="skill-row">
+      <div class="skill-name">${s.name}</div>
+      <div class="skill-desc">${s.desc}</div>
+    </div>`).join('');
+
+  const missed = p1Log.filter(l=>!l.correct).map(l=>l.round);
+  let painHtml = '';
+  if(missed.length === 0){
+    painHtml = `<div class="skill-row"><div class="skill-name">NO CLEAR BLIND SPOT IN THIS SAMPLE</div><div class="skill-desc">You caught everything in Phase 1. Worth saying plainly: five rounds in a low-stakes game isn't proof this holds under real deadline pressure at work — that's the more meaningful test, and it's one this can't run for you.</div></div>`;
+  } else {
+    painHtml = missed.map(r=>`<div class="skill-row"><div class="skill-name">${painPoints[r].name.toUpperCase()}</div><div class="skill-desc">${painPoints[r].desc}</div></div>`).join('');
+  }
+  if(acc2 < acc1 - 15){
+    painHtml += `<div class="skill-row"><div class="skill-name">RELIANCE RISK — YOU LEAN ON THE SCAFFOLDING</div><div class="skill-desc">Your accuracy dropped noticeably once the AI-generated answer was gone. On this class of problem specifically, you may be leaning on AI to structure the thinking, not just check it — worth noticing whether that pattern shows up in your actual work.</div></div>`;
+  } else if(avgMs2 > avgMs1*1.8){
+    painHtml += `<div class="skill-row"><div class="skill-name">RELIANCE RISK — SPEED, NOT ACCURACY</div><div class="skill-desc">You stayed accurate unassisted, but slowed down a lot without something to react to. That's a milder pattern than an accuracy drop, but it's worth knowing: a chunk of your speed advantage with AI may come from reacting rather than generating.</div></div>`;
+  }
+  document.getElementById('painBox').innerHTML = painHtml;
+
+  document.getElementById('p1Time').textContent = (avgMs1/1000).toFixed(1)+'s';
+  document.getElementById('p1Acc').textContent = acc1+'% accuracy';
+  document.getElementById('p2Time').textContent = (avgMs2/1000).toFixed(1)+'s';
+  document.getElementById('p2Acc').textContent = acc2+'% accuracy';
+
+  let compareAnalysis = `In Phase 1 you averaged <strong>${(avgMs1/1000).toFixed(1)}s</strong> per decision at <strong>${acc1}%</strong> accuracy, evaluating answers someone else generated. In Phase 2, generating the answer yourself, you averaged <strong>${(avgMs2/1000).toFixed(1)}s</strong> at <strong>${acc2}%</strong>. `;
+  if(avgMs2 > avgMs1 + 500){
+    compareAnalysis += "You slowed down noticeably without an AI-generated answer to react to. That lines up with Kosmyna et al.'s (2025) MIT finding that generating an answer from scratch recruits more active brain engagement than evaluating one that's already written — slower here likely reflects real cognitive effort, not a weakness.";
+  } else if(avgMs1 > avgMs2 + 500){
+    compareAnalysis += "Interestingly, you moved faster unassisted than you did evaluating the AI's answers — the extra beat of \"should I trust this?\" deliberation in Phase 1 may have cost you more time than just solving the problem outright.";
+  } else {
+    compareAnalysis += "Your pace barely changed between the two conditions — for you, at least across this small sample, evaluating an answer and generating one cost roughly the same effort.";
+  }
+  if(acc2 < acc1){
+    compareAnalysis += " Your accuracy dropped without AI in the loop, which is worth sitting with for a second: it suggests the AI's presence — even when you were skeptical of it — was doing some real cognitive scaffolding.";
+  } else if(acc2 > acc1){
+    compareAnalysis += " Your accuracy actually held up better unassisted — a decent sign that your independent reasoning is solid on its own, without needing something to react against.";
+  } else {
+    compareAnalysis += " Your accuracy held steady across both conditions — a reasonable sign that your judgment isn't overly dependent on having something to react to.";
+  }
+  compareAnalysis += " This mirrors a broader pattern the Microsoft/CMU CHI 2025 study documented at much larger scale: critical thinking with AI present tends to shift from generating answers to verifying them. Neither mode is inherently better — they're different cognitive jobs. The risk isn't using either one; it's only ever practicing one of them.";
+  document.getElementById('compareAnalysis').innerHTML = compareAnalysis;
+
+  document.getElementById('ageAnalysis').innerHTML = ageCopy[ageBand] || "";
+  document.getElementById('industryAnalysis').innerHTML = industryCopy[industry] || "";
+
+  window.__reportReady = true;
+}
+
+function stripHtml(html){
+  const tmp = document.createElement('div');
+  tmp.innerHTML = html;
+  return (tmp.textContent || tmp.innerText || '').replace(/\s+/g,' ').trim();
+}
+
+function downloadReport(){
+  const btn = document.getElementById('downloadBtn');
+  const originalLabel = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Preparing PDF…';
+
+  try{
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit:'pt', format:'a4' });
+    const margin = 48;
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const maxWidth = pageWidth - margin*2;
+    let y = 56;
+
+    function ensureRoom(next){
+      if(y + next > pageHeight - margin){ doc.addPage(); y = 56; }
+    }
+    function heading(text){
+      ensureRoom(24);
+      doc.setFont('helvetica','bold'); doc.setFontSize(13);
+      doc.text(text, margin, y);
+      y += 20;
+      doc.setFont('helvetica','normal'); doc.setFontSize(10.5);
+    }
+    function subheading(text){
+      ensureRoom(16);
+      doc.setFont('helvetica','bold'); doc.setFontSize(10.5);
+      doc.text(text, margin, y);
+      y += 14;
+      doc.setFont('helvetica','normal'); doc.setFontSize(10.5);
+    }
+    function paragraph(text, gapAfter=10){
+      const lines = doc.splitTextToSize(text, maxWidth);
+      lines.forEach(line=>{
+        ensureRoom(14);
+        doc.text(line, margin, y);
+        y += 14;
+      });
+      y += gapAfter;
+    }
+    function rule(){
+      ensureRoom(10);
+      doc.setDrawColor(200); doc.line(margin, y, pageWidth-margin, y);
+      y += 14;
+    }
+
+    doc.setFont('helvetica','bold'); doc.setFontSize(18);
+    doc.text('The Vigilance Test — Personal Report', margin, y);
+    y += 26;
+
+    heading(document.getElementById('resultTitle').textContent);
+    paragraph(document.getElementById('resultSub').textContent, 12);
+    paragraph(stripHtml(document.getElementById('resultCopy').innerHTML));
+    rule();
+
+    heading('Round by round');
+    document.querySelectorAll('#reportTableBody tr').forEach(tr=>{
+      const cells = Array.from(tr.querySelectorAll('td')).map(td=>td.textContent.trim());
+      paragraph(cells.join('   ·   '), 4);
+    });
+    y += 8;
+    rule();
+
+    heading('What each round was actually testing');
+    document.querySelectorAll('#skillBox .skill-row').forEach(row=>{
+      subheading(row.querySelector('.skill-name').textContent);
+      paragraph(row.querySelector('.skill-desc').textContent, 8);
+    });
+    rule();
+
+    heading("Where you're most likely to lean on AI");
+    document.querySelectorAll('#painBox .skill-row').forEach(row=>{
+      subheading(row.querySelector('.skill-name').textContent);
+      paragraph(row.querySelector('.skill-desc').textContent, 8);
+    });
+    rule();
+
+    heading('AI-assisted vs. unassisted');
+    paragraph(`Phase 1, with AI answer: ${document.getElementById('p1Time').textContent}, ${document.getElementById('p1Acc').textContent}`, 4);
+    paragraph(`Phase 2, unassisted: ${document.getElementById('p2Time').textContent}, ${document.getElementById('p2Acc').textContent}`, 10);
+    paragraph(stripHtml(document.getElementById('compareAnalysis').innerHTML));
+    rule();
+
+    heading('How this reads for your age range');
+    paragraph(stripHtml(document.getElementById('ageAnalysis').innerHTML));
+
+    heading('How this reads for your line of work');
+    paragraph(stripHtml(document.getElementById('industryAnalysis').innerHTML));
+    rule();
+
+    doc.setFontSize(9); doc.setTextColor(120);
+    paragraph('Informal, non-clinical exercise for reflection — not a diagnostic or cognitive-ability test. Population-level research is cited for context; it describes group patterns, not predictions about any one person.', 0);
+
+    doc.save('vigilance-test-report.pdf');
+  }catch(e){
+    console.error('PDF generation failed', e);
+    alert('Could not generate the PDF in this browser. Try again, or use a different browser.');
+  }finally{
+    btn.disabled = false;
+    btn.textContent = originalLabel;
+  }
+}
+
+function restart(){
+  p1Log = []; p2Log = [];
+  document.querySelectorAll('.card').forEach((c)=>{
+    c.classList.remove('active','show');
+    c.querySelectorAll('.choice-btn').forEach(b=>b.disabled=false);
+    const v = c.querySelector('.verdict');
+    v.className='verdict'; v.innerHTML='';
+    c.querySelector('.next-btn').classList.remove('show');
+  });
+  document.getElementById('phaseLabel').textContent = 'PHASE 1 — EVALUATING AI ANSWERS';
+  document.getElementById('resultScreen').style.display='none';
+  document.getElementById('gameScreen').style.display='block';
+  buildDots();
+  showCard(0);
+}
+
+initPulse();
+</script>
+</body>
+</html>
